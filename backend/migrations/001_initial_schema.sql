@@ -1,9 +1,9 @@
 -- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- USER TABLE
 CREATE TABLE users (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE users (
 
 -- CATEGORIES TABLE
 CREATE TABLE categories (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(100) NOT NULL UNIQUE,
     slug VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
@@ -30,10 +30,10 @@ CREATE TABLE categories (
 
 -- EVENTS TABLE
 CREATE TABLE events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
-    category VARCHAR(50) NOT NULL,
+    category_slug VARCHAR(100) NOT NULL REFERENCES categories(slug) ON DELETE SET NULL,
     image_url TEXT,
     location VARCHAR(500) NOT NULL,
     start_time TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -46,9 +46,9 @@ CREATE TABLE events (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- ATENDEES TABLE
+-- ATTENDEES TABLE
 CREATE TABLE attendees (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     status VARCHAR(20) DEFAULT 'going',
@@ -60,7 +60,7 @@ CREATE TABLE attendees (
 
 -- COMMENTS TABLE
 CREATE TABLE comments (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
@@ -69,7 +69,7 @@ CREATE TABLE comments (
 
 -- SAVED EVENTS TABLE
 CREATE TABLE saved_events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -78,7 +78,7 @@ CREATE TABLE saved_events (
 
 -- FOLLOWS TABLE
 CREATE TABLE follows (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     follower_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     following_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -87,7 +87,7 @@ CREATE TABLE follows (
 
 -- NOTIFICATIONS TABLE
 CREATE TABLE notifications (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     type VARCHAR(50) NOT NULL,
     title VARCHAR(255) NOT NULL,
@@ -99,7 +99,7 @@ CREATE TABLE notifications (
 
 -- EMAIL LOGS TABLE
 CREATE TABLE email_logs (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     to_email VARCHAR(255) NOT NULL,
     subject VARCHAR(255) NOT NULL,
     body TEXT NOT NULL,
@@ -111,7 +111,7 @@ CREATE TABLE email_logs (
 
 -- EVENTS VIEW TABLE (ANALYTICS)
 CREATE TABLE event_views (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     session_id VARCHAR(100) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -119,7 +119,7 @@ CREATE TABLE event_views (
 
 -- INDEXES FOR PERFORMANCE
 CREATE INDEX idx_events_start_time ON events(start_time);
-CREATE INDEX idx_events_category ON events(category);
+CREATE INDEX idx_events_category ON events(category_slug);
 CREATE INDEX idx_events_status ON events(status);
 CREATE INDEX idx_attendees_event_id ON attendees(event_id);
 CREATE INDEX idx_attendees_user_id ON attendees(user_id);
@@ -154,18 +154,18 @@ CREATE TRIGGER update_categories_updated_at BEFORE UPDATE ON categories
 
 --  DEFAULT CATEGORIES
 INSERT INTO categories (id, name, slug, description, icon, color, display_order) VALUES
-    (uuid_generate_v4(), 'Conference', 'conference', 'Professional conferences and summits', 'business', '#6366f1', 1),
-    (uuid_generate_v4(), 'Workshop', 'workshop', 'Hands-on learning sessions', 'school', '#10b981', 2),
-    (uuid_generate_v4(), 'Meetup', 'meetup', 'Casual gatherings and networking', 'group', '#f59e0b', 3),
-    (uuid_generate_v4(), 'Party', 'party', 'Celebrations and social events', 'celebration', '#ec489a', 4),
-    (uuid_generate_v4(), 'Concert', 'concert', 'Live music performances', 'music_note', '#ef4444', 5),
-    (uuid_generate_v4(), 'Sports', 'sports', 'Sports events and activities', 'sports_soccer', '#14b8a6', 6),
-    (uuid_generate_v4(), 'Food', 'food', 'Food festivals and culinary events', 'restaurant', '#f97316', 7),
-    (uuid_generate_v4(), 'Art', 'art', 'Art exhibitions and creative events', 'palette', '#a855f7', 8),
-    (uuid_generate_v4(), 'Tech', 'tech', 'Technology and innovation events', 'code', '#3b82f6', 9),
-    (uuid_generate_v4(), 'Business', 'business', 'Business networking and seminars', 'analytics', '#06b6d4', 10),
-    (uuid_generate_v4(), 'Education', 'education', 'Educational talks and courses', 'menu_book', '#84cc16', 11),
-    (uuid_generate_v4(), 'Health', 'health', 'Wellness and health events', 'favorite', '#6b7280', 12);
+    (gen_random_uuid(), 'Conference', 'conference', 'Professional conferences and summits', 'business', '#6366f1', 1),
+    (gen_random_uuid(), 'Workshop', 'workshop', 'Hands-on learning sessions', 'school', '#10b981', 2),
+    (gen_random_uuid(), 'Meetup', 'meetup', 'Casual gatherings and networking', 'group', '#f59e0b', 3),
+    (gen_random_uuid(), 'Party', 'party', 'Celebrations and social events', 'celebration', '#ec489a', 4),
+    (gen_random_uuid(), 'Concert', 'concert', 'Live music performances', 'music_note', '#ef4444', 5),
+    (gen_random_uuid(), 'Sports', 'sports', 'Sports events and activities', 'sports_soccer', '#14b8a6', 6),
+    (gen_random_uuid(), 'Food', 'food', 'Food festivals and culinary events', 'restaurant', '#f97316', 7),
+    (gen_random_uuid(), 'Art', 'art', 'Art exhibitions and creative events', 'palette', '#a855f7', 8),
+    (gen_random_uuid(), 'Tech', 'tech', 'Technology and innovation events', 'code', '#3b82f6', 9),
+    (gen_random_uuid(), 'Business', 'business', 'Business networking and seminars', 'analytics', '#06b6d4', 10),
+    (gen_random_uuid(), 'Education', 'education', 'Educational talks and courses', 'menu_book', '#84cc16', 11),
+    (gen_random_uuid(), 'Health', 'health', 'Wellness and health events', 'favorite', '#6b7280', 12);
 
 -- NOTIFICATION TRIGGERS
 
@@ -174,7 +174,7 @@ CREATE OR REPLACE FUNCTION notify_followers_on_event() RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO notifications (id, user_id, type, title, content, related_id)
     SELECT 
-        uuid_generate_v4(),
+        gen_random_uuid(),
         f.follower_id,
         'new_event',
         (SELECT name FROM users WHERE id = NEW.organizer_id) || ' created a new event',
@@ -197,8 +197,8 @@ CREATE OR REPLACE FUNCTION notify_on_rsvp() RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.status = 'going' THEN
         INSERT INTO notifications (id, user_id, type, title, content, related_id)
-        SELECT 
-            uuid_generate_v4(),
+        SELECT
+            gen_random_uuid(),
             e.organizer_id,
             'rsvp',
             'New RSVP for your event',
@@ -222,7 +222,7 @@ CREATE OR REPLACE FUNCTION notify_on_comment() RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO notifications (id, user_id, type, title, content, related_id)
     SELECT DISTINCT
-        uuid_generate_v4(),
+        gen_random_uuid(),
         u.id,
         'comment',
         'New comment on an event',

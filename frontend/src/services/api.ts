@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const rawApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+const rawApiUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const API_BASE_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 const api = axios.create({
@@ -70,9 +70,17 @@ export const notificationsApi = {
   deleteNotification: (id: string) => api.delete(`/notifications/${id}`),
 };
 
-export default {
+const defaultApi = {
+  post: api.post.bind(api),
+  get: api.get.bind(api),
+  put: api.put.bind(api),
+  delete: api.delete.bind(api),
+  patch: api.patch.bind(api),
+  request: api.request.bind(api),
   ...eventsApi,
   ...categoriesApi,
   ...authApi,
   ...notificationsApi,
 };
+
+export default defaultApi;

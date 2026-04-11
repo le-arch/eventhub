@@ -31,28 +31,21 @@ services:
       JWT_SECRET: your-secret-key-change-in-production
       PORT: 8080
     ports:
-      - "8080:8080"
+      - "9080:8080"
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ./backend:/app
-    command: go run cmd/server/main.go
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     environment:
-      VITE_API_URL: http://localhost:8080/api
+      VITE_API_URL: http://localhost:9080/api
     ports:
-      - "3000:3000"
+      - "9000:3000"
     depends_on:
       - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    command: npm run dev
 
 volumes:
   postgres_data:

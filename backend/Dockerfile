@@ -12,9 +12,9 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Install air for hot reload
-RUN go install github.com/cosmtrek/air@latest
+# Build the application
+RUN go build -o server cmd/server/main.go
 
 EXPOSE 8080
 
-CMD ["air", "-c", ".air.toml"]
+CMD ["./server"]
