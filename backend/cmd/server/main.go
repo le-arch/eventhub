@@ -51,7 +51,7 @@ func main() {
 
 	// Events
 	r.GET("/api/events", handlers.GetEvents)
-	r.GET("/api/events/:id", handlers.GetEvents) // ✅ FIXED
+	r.GET("/api/events/:id", handlers.GetEvent)
 	r.GET("/api/events/:id/comments", handlers.GetComments)
 
 	// Categories

@@ -1,22 +1,21 @@
-import axios from "axios";
+import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const API_PREFIX = '/api';
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: `${API_BASE_URL}${API_PREFIX}`,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 15000,
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-
+  const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-
   return config;
 });
 
@@ -24,11 +23,56 @@ api.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
+      localStorage.removeItem('token');
+      localStorage.removeItem('auth-storage');
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
 );
 
-export default api;
+const eventsApi = {
+  getEvents: (params?: { category?: string; limit?: number; offset?: number }) =>
+    api.get('/events', { params }),
+  getEvent: (id: string) => api.get(`/events/${id}`),
+  createEvent: (data: unknown) => api.post('/events', data),
+  updateEvent: (id: string, data: unknown) => api.put(`/events/${id}`, data),
+  deleteEvent: (id: string) => api.delete(`/events/${id}`),
+  rsvp: (eventId: string, status: string, tickets?: number) =>
+    api.post(`/events/${eventId}/rsvp`, { status, tickets }),
+  addComment: (eventId: string, content: string) =>
+    api.post(`/events/${eventId}/comments`, { content }),
+  getComments: (eventId: string) => api.get(`/events/${eventId}/comments`),
+  saveEvent: (eventId: string) => api.post(`/events/${eventId}/save`),
+  unsaveEvent: (eventId: string) => api.delete(`/events/${eventId}/save`),
+  getSavedEvents: () => api.get('/saved'),
+};
+
+export const categoriesApi = {
+  getCategories: () => api.get('/categories'),
+  getCategory: (slug: string) => api.get(`/categories/${slug}`),
+};
+
+export const authApi = {
+  login: (email: string, password: string) => api.post('/auth/login', { email, password }),
+  register: (name: string, email: string, password: string) =>
+    api.post('/auth/register', { name, email, password }),
+  getProfile: () => api.get('/profile'),
+  updateProfile: (data: unknown) => api.put('/profile', data),
+};
+
+export const notificationsApi = {
+  getNotifications: () => api.get('/notifications'),
+  markRead: (id: string) => api.put(`/notifications/${id}/read`),
+  markAllRead: () => api.put('/notifications/read-all'),
+  deleteNotification: (id: string) => api.delete(`/notifications/${id}`),
+};
+
+export default {
+  ...eventsApi,
+  ...categoriesApi,
+  ...authApi,
+  ...notificationsApi,
+};

@@ -91,7 +91,7 @@ export default function RegisterPage() {
 
       // 🔥 Step 3: Fetch user
       const userRes = await api.get('/profile');
-      const user = userRes.data;
+      const user = userRes.data.user;
 
       localStorage.setItem('user', JSON.stringify(user));
 

@@ -187,9 +187,10 @@ export const useUnsaveEvent = () => {
 };
 
 // Hook for fetching saved events
-export const useSavedEvents = () => {
+export const useSavedEvents = (enabled = true) => {
   return useQuery({
     queryKey: ['savedEvents'],
     queryFn: () => eventsApi.getSavedEvents().then(res => res.data.events),
+    enabled,
   });
 };

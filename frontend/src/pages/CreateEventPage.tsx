@@ -19,7 +19,7 @@ import { motion } from 'framer-motion';
 import { useCreateEvent } from '../hooks/useEvents';
 import { useAuthStore } from '../stores/authStore';
 import { useQuery } from '@tanstack/react-query';
-import  categoriesApi  from '../services/api';
+import api from '../services/api';
 import ImageUpload from '../components/upload/ImageUpload';
 import toast from 'react-hot-toast';
 
@@ -62,7 +62,7 @@ export default function CreateEventPage() {
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => categoriesApi.getCategories().then(res => res.data.categories),
+    queryFn: () => api.getCategories().then(res => res.data.categories),
   });
 
   if (!isAuthenticated) {

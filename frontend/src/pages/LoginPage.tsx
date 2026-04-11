@@ -70,7 +70,7 @@ export default function LoginPage() {
 
       // 🔥 Step 2: Fetch user profile
       const userRes = await api.get('/profile');
-      const user = userRes.data;
+      const user = userRes.data.user;
 
       localStorage.setItem('user', JSON.stringify(user));
 

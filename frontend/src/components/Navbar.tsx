@@ -24,7 +24,7 @@ import {
 } from '@mui/icons-material';
 import { useAuthStore } from '../stores/authStore';
 import { useQuery } from '@tanstack/react-query';
-import  notificationsApi  from '../services/api';
+import api from '../services/api';
 import { motion } from 'framer-motion';
 
 export default function Navbar() {
@@ -34,7 +34,7 @@ export default function Navbar() {
 
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ['unreadCount'],
-    queryFn: () => notificationsApi.getNotifications().then(res => res.data.unreadCount),
+    queryFn: () => api.getNotifications().then(res => res.data.unreadCount),
     enabled: isAuthenticated,
     refetchInterval: 30000,
   });

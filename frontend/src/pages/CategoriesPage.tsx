@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Container,
   Typography,
@@ -13,8 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import categoriesApi from '../services/api';
-import eventsApi from '../services/api';
+import api from '../services/api';
 
 interface Category {
   id: string;
@@ -39,25 +38,23 @@ export default function CategoriesPage() {
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => categoriesApi.getCategories().then(res => res.data.categories),
+    queryFn: () => api.getCategories().then(res => res.data.categories),
   });
 
   // Fetch events separately and update counts using useEffect
   const { data: events, isLoading: eventsLoading } = useQuery({
     queryKey: ['events'],
-    queryFn: () => eventsApi.getEvents({ limit: 100 }).then(res => res.data.events),
+    queryFn: () => api.getEvents({ limit: 100 }).then(res => res.data.events),
   });
 
   // Update category event counts when events data changes
-  useState(() => {
-    if (events && events.length > 0) {
-      const counts: Record<string, number> = {};
-      events.forEach((event: Event) => {
-        counts[event.category] = (counts[event.category] || 0) + 1;
-      });
-      setCategoryEventCounts(counts);
-    }
-  });
+  useEffect(() => {
+    const counts: Record<string, number> = {};
+    events?.forEach((event: Event) => {
+      counts[event.category] = (counts[event.category] || 0) + 1;
+    });
+    setCategoryEventCounts(counts);
+  }, [events]);
 
   if (categoriesLoading || eventsLoading) {
     return (

@@ -52,7 +52,7 @@ interface EventCardProps {
 
 export default function EventCard({ event, index }: EventCardProps) {
   const { isAuthenticated } = useAuthStore();
-  const { data: savedEvents } = useSavedEvents();
+  const { data: savedEvents } = useSavedEvents(isAuthenticated);
   const saveMutation = useSaveEvent();
   const unsaveMutation = useUnsaveEvent();
 
