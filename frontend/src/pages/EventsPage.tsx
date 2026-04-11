@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Container,
   Typography,
@@ -14,30 +14,30 @@ import { motion } from 'framer-motion';
 import { useEvents } from '../hooks/useEvents';
 import EventCard from '../components/EventCard';
 import type { Event } from '../types/index';
-
-const categories = [
-  'all',
-  'conference',
-  'workshop',
-  'meetup',
-  'party',
-  'concert',
-  'sports',
-  'food',
-  'art',
-  'tech',
-  'business',
-  'education',
-  'health',
-];
+import { useQuery } from '@tanstack/react-query';
+import api from '../services/api';
+import { useSearchParams } from 'react-router-dom';
 
 export default function EventsPage() {
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'all';
+
   const [filters, setFilters] = useState({
-    category: 'all',
+    category: initialCategory,
     search: '',
     page: 1,
   });
   const limit = 12;
+
+  const { data: categoriesData = [] } = useQuery({
+    queryKey: ['categories-filter'],
+    queryFn: () => api.getCategories().then((res) => res.data.categories),
+  });
+
+  const categories = useMemo(
+    () => ['all', ...categoriesData.map((c: { slug: string }) => c.slug)],
+    [categoriesData]
+  );
 
   const { data, isLoading } = useEvents({
     category: filters.category !== 'all' ? filters.category : undefined,
@@ -53,18 +53,15 @@ export default function EventsPage() {
     setFilters({ ...filters, search: event.target.value, page: 1 });
   };
 
-  const filteredEvents = data?.events?.filter((event: Event) =>
-    event.title.toLowerCase().includes(filters.search.toLowerCase()) ||
-    event.description.toLowerCase().includes(filters.search.toLowerCase())
-  ) || [];
+  const filteredEvents =
+    data?.events?.filter((event: Event) =>
+      event.title.toLowerCase().includes(filters.search.toLowerCase()) ||
+      event.description.toLowerCase().includes(filters.search.toLowerCase())
+    ) || [];
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
         <Typography
           variant="h3"
           sx={{
@@ -83,7 +80,6 @@ export default function EventsPage() {
         </Typography>
       </motion.div>
 
-      {/* Search and Filters */}
       <Box sx={{ mb: 4 }}>
         <TextField
           fullWidth
@@ -105,17 +101,12 @@ export default function EventsPage() {
               label={category.charAt(0).toUpperCase() + category.slice(1)}
               onClick={() => handleCategoryChange(category)}
               color={filters.category === category ? 'primary' : 'default'}
-              sx={{
-                textTransform: 'capitalize',
-                '&:hover': { transform: 'translateY(-2px)' },
-                transition: 'all 0.2s',
-              }}
+              sx={{ textTransform: 'capitalize', transition: 'all 0.2s' }}
             />
           ))}
         </Box>
       </Box>
 
-      {/* Events Grid */}
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
           <CircularProgress />

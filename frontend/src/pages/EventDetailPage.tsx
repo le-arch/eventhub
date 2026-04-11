@@ -78,7 +78,7 @@ export default function EventDetailPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
   const { data: event, isLoading, error } = useEvent(id!);
-  const { data: savedEvents } = useSavedEvents();
+  const { data: savedEvents } = useSavedEvents(isAuthenticated);
   const rsvpMutation = useRSVP();
   const addCommentMutation = useAddComment();
   const saveMutation = useSaveEvent();

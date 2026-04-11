@@ -18,6 +18,7 @@ import CategoriesPage from './pages/CategoriesPage';
 import NotificationsPage from './pages/NotificationsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import SavedEventsPage from './pages/SavedEventsPage';
 import { useAuthStore } from './stores/authStore';
 import { useEffect } from 'react';
 
@@ -71,14 +72,15 @@ const queryClient = new QueryClient({
 });
 
 function App() {
-  const { token, isAuthenticated, checkAuth } = useAuthStore();
+  const { token, isAuthenticated } = useAuthStore();
 
   useEffect(() => {
     // Validate token on app start
     const validateSession = async () => {
       if (token && !isAuthenticated) {
         try {
-          const response = await fetch('http://localhost:8080/api/profile', {
+          const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+          const response = await fetch(`${apiUrl}/api/profile`, {
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -132,6 +134,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <NotificationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/saved"
+                element={
+                  <ProtectedRoute>
+                    <SavedEventsPage />
                   </ProtectedRoute>
                 }
               />
